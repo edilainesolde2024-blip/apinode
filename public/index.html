@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relógio Digital Pro</title>
+    <style>
+        /* Reset de estilos e fundo Dark moderno */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f8fafc;
+        }
+
+        /* Cartão centralizado com efeito de vidro (Glassmorphism) */
+        .clock-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 40px 60px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            min-width: 350px;
+        }
+
+        h1 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #94a3b8;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        /* Destaque para a Hora grande */
+        .time-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #38bdf8; /* Azul neon suave */
+            text-shadow: 0 0 20px rgba(56, 189, 248, 0.3);
+            font-variant-numeric: tabular-nums; /* Evita que os números fiquem pulando */
+            margin-bottom: 10px;
+        }
+
+        /* Estilo para a Data menor */
+        .date-display {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+
+        /* Mensagem de Erro ou Carregando */
+        .status-message {
+            font-size: 1.2rem;
+            color: #ef4444;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="clock-card">
+        <h1>Data & Hora Atual</h1>
+        
+        <!-- O container onde vamos injetar a hora e data separadas -->
+        <div id="clock-container">
+            <div class="time-display" id="hora-txt">00:00:00</div>
+            <div class="date-display" id="data-txt">Carregando...</div>
+        </div>
+    </div>
+
+    <script>
+        async function atualizarHora() {
+            try {
+                const resposta = await fetch('http://localhost:3000/api/hora');
+                const dados = await resposta.json();
+                
+                // A API envia o texto como "DD/MM/AAAA HH:MM:SS"
+                // Vamos separar a Data da Hora usando o espaço (" ") como divisor
+                const partes = dados.data_local.split(' ');
+                const dataLocal = partes[0];
+                const horaLocal = partes[1];
+
+                // Injeta os dados separados nos elementos corretos
+                document.getElementById('hora-txt').innerText = horaLocal;
+                document.getElementById('data-txt').innerText = dataLocal;
+                
+            } catch (erro) {
+                // Em caso de erro, exibe uma mensagem amigável no lugar do relógio
+                document.getElementById('clock-container').innerHTML = `
+                    <div class="status-message">Erro ao conectar com a API</div>
+                `;
+                console.error("Erro na requisição:", erro);
+            }
+        }
+
+        // Executa imediatamente e define o intervalo de 1 segundo
+        atualizarHora();
+        setInterval(atualizarHora, 1000);
+    </script>
+
+</body>
+</html>
